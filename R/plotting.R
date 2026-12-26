@@ -43,10 +43,23 @@ prepare_mic_validation_plotting_data <- function(x, match_axes, add_missing_dilu
   x
 }
 
+mic_geom_text <- function(text_size = NULL, show.legend = NA) {
+  args <- list(mapping = ggplot2::aes(label = .data[["n"]]),
+               show.legend = show.legend)
+  if (!is.null(text_size)) {
+    if (!is.numeric(text_size) || length(text_size) != 1 || !is.finite(text_size) || text_size <= 0) {
+      stop("`text_size` must be a single positive number or NULL.")
+    }
+    args$size <- text_size
+  }
+  do.call(ggplot2::geom_text, args)
+}
+
 #' @export
 plot.single_ab_validation <- function(x,
                                       match_axes = TRUE,
                                       add_missing_dilutions = TRUE,
+                                      text_size = NULL,
                                       ...) {
   x_df <- prepare_mic_validation_plotting_data(x, match_axes, add_missing_dilutions)
 
@@ -61,7 +74,7 @@ plot.single_ab_validation <- function(x,
                                  fill = .data[["n"]],
                                  color = .data[["EA"]])) +
     ggplot2::geom_tile(alpha=1, show.legend = TRUE) +
-    ggplot2::geom_text(ggplot2::aes(label=.data[["n"]]), show.legend = TRUE) +
+    mic_geom_text(text_size = text_size, show.legend = TRUE) +
     ggplot2::scale_fill_gradient(low="white", high="#009194") +
     ggplot2::scale_fill_manual(values=c("red", "black"), aesthetics = "color", drop = FALSE) +
     ggplot2::guides(color=ggplot2::guide_legend(override.aes=list(fill=NA))) +
@@ -88,9 +101,14 @@ plot.multi_ab_validation <- function(x,
                                      add_missing_dilutions = TRUE,
                                      facet_wrap_ncol = NULL,
                                      facet_wrap_nrow = NULL,
+                                     text_size = NULL,
                                      ...) {
   if (is.null(facet_wrap_ncol) && is.null(facet_wrap_nrow)) {
-    return(plot.single_ab_validation(x, match_axes, add_missing_dilutions, ...))
+    return(plot.single_ab_validation(x,
+                                     match_axes = match_axes,
+                                     add_missing_dilutions = add_missing_dilutions,
+                                     text_size = text_size,
+                                     ...))
   }
 
   x_df <- prepare_mic_validation_plotting_data(x, match_axes, add_missing_dilutions)
@@ -109,7 +127,7 @@ plot.multi_ab_validation <- function(x,
                                  fill = .data[["n"]],
                                  color = .data[["EA"]])) +
     ggplot2::geom_tile(alpha=1) +
-    ggplot2::geom_text(ggplot2::aes(label=.data[["n"]])) +
+    mic_geom_text(text_size = text_size) +
     ggplot2::scale_fill_gradient(low="white", high="#009194") +
     ggplot2::scale_fill_manual(values=c("red", "black"), aesthetics = "color", drop = FALSE)
 
@@ -144,6 +162,8 @@ plot.multi_ab_validation <- function(x,
 #' @param facet_wrap_nrow Facet wrap into n rows by antimicrobial (optional,
 #' only available when more than one antimicrobial in validation)
 #' represented in the data, based on a series of dilutions generated using mic_range().
+#' @param text_size Text size for the count labels passed to
+#' [ggplot2::geom_text()] (optional; defaults to ggplot2 default).
 #' @param ... additional arguments
 #'
 #' @return ggplot object
@@ -168,6 +188,7 @@ plot.mic_validation <- function(x,
                                 add_missing_dilutions = TRUE,
                                 facet_wrap_ncol = NULL,
                                 facet_wrap_nrow = NULL,
+                                text_size = NULL,
                                 ...) {
   # Fallback for objects without specific class
   if (!is.null(x$ab) && length(unique(x$ab)) > 1) {
@@ -176,11 +197,13 @@ plot.mic_validation <- function(x,
                              add_missing_dilutions = add_missing_dilutions,
                              facet_wrap_ncol = facet_wrap_ncol,
                              facet_wrap_nrow = facet_wrap_nrow,
+                             text_size = text_size,
                              ...)
   } else {
     plot.single_ab_validation(x,
                               match_axes = match_axes,
                               add_missing_dilutions = add_missing_dilutions,
+                              text_size = text_size,
                               ...)
   }
 }

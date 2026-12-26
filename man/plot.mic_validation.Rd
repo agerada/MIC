@@ -10,6 +10,7 @@
   add_missing_dilutions = TRUE,
   facet_wrap_ncol = NULL,
   facet_wrap_nrow = NULL,
+  text_size = NULL,
   ...
 )
 }
@@ -26,6 +27,9 @@ only available when more than one antimicrobial in validation)}
 \item{facet_wrap_nrow}{Facet wrap into n rows by antimicrobial (optional,
 only available when more than one antimicrobial in validation)
 represented in the data, based on a series of dilutions generated using mic_range().}
+
+\item{text_size}{Text size for the count labels passed to
+\code{\link[ggplot2:geom_text]{ggplot2::geom_text()}} (optional; defaults to ggplot2 default).}
 
 \item{...}{additional arguments}
 }
